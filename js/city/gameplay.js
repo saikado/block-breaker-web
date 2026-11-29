@@ -3,6 +3,7 @@ import {createCityResources} from './resources.js';
 import {createCityBuilders} from './buildings.js';
 import {createInstancingBatcher} from './instancing.js';
 import {parseStage,targetCount,hitBuilding,activeFloors} from './stage-adapter.js';
+import {createPlayControl} from './play-control.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const presets={
@@ -57,9 +58,10 @@ try{
  glowTexture.colorSpace=THREE.SRGBColorSpace;
  const ballHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:0x8feaff,transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));
  ballHalo.scale.set(1.6,1.6,1);scene.add(ballHalo);
+ const control=createPlayControl(THREE,camera,renderer.domElement,paddle,ball,presets);
  const cellHitboxes=[];
  function syncCamera(){
-  const preset=presets[cameraMode];camera.position.set(...preset.position);camera.lookAt(...preset.target);camera.fov=preset.fov;camera.updateProjectionMatrix();
+  control.setPreset(cameraMode);
   $('camera').textContent=cameraMode==='classic'?'CLASSIC':'LOW';
  }
  function syncBall(){
@@ -88,7 +90,7 @@ try{
   $('info').textContent=stage.name+' / '+remaining+' buildings';updateHud();
  }
  async function loadStage(n){
-  mode='loading';stageNumber=n;score=0;paddle.x=0;
+  mode='loading';stageNumber=n;score=0;paddle.x=0;control.setPreset(cameraMode);
   $('stage').textContent='STAGE '+String(n).padStart(2,'0');
   $('start').textContent='START';
   const url='./data/stages/stage'+String(n).padStart(2,'0')+'.json';
@@ -118,12 +120,10 @@ try{
    break;
   }
  }
- function movePaddle(deltaX){
-  paddle.x=clamp(paddle.x+deltaX,-7.8,7.8);
-  if(mode==='ready')readyBall();
- }
  function step(dt){
+  control.update(dt,mode==='play'||mode==='ready');
   paddleMesh.position.x=paddle.x;
+  if(mode==='ready'){readyBall();return}
   if(mode!=='play'){syncBall();return}
   // Fixed time-step approximate prototype, not yet the Pythonista physics solver.
   ball.x+=ball.vx*dt;ball.z+=ball.vz*dt;
@@ -150,15 +150,17 @@ try{
  $('restart').onclick=()=>loadStage(stageNumber).catch(showError);
  $('stage').onclick=()=>loadStage(stageNumber===6?1:stageNumber+1).catch(showError);
  $('camera').onclick=()=>{cameraMode=cameraMode==='classic'?'low':'classic';syncCamera()};
- let touch=null;
- renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.setPointerCapture(e.pointerId);if(touch===null)touch={id:e.pointerId,x:e.clientX,initialX:e.clientX}});
- renderer.domElement.addEventListener('pointermove',e=>{
-  if(!touch||touch.id!==e.pointerId)return;
-  // Pointer displacement in pixels -> displacement in world units, no tap dash.
-  const dx=e.clientX-touch.x;touch.x=e.clientX;movePaddle(dx/renderer.domElement.clientWidth*20);
+ renderer.domElement.addEventListener('pointerdown',e=>{
+  if(control.begin(e.pointerId,e.clientX,e.clientY))renderer.domElement.setPointerCapture(e.pointerId);
  });
- renderer.domElement.addEventListener('pointerup',e=>{if(touch?.id!==e.pointerId)return;const wasTap=Math.abs(e.clientX-touch.initialX)<8;touch=null;if(wasTap&&(mode==='ready'||mode==='over'))startAction()});
- renderer.domElement.addEventListener('pointercancel',e=>{if(touch?.id===e.pointerId)touch=null});
+ renderer.domElement.addEventListener('pointermove',e=>control.move(e.pointerId,e.clientX,e.clientY));
+ renderer.domElement.addEventListener('pointerup',e=>{
+  if(e.pointerId!==control.pointer.id)return;
+  const wasTap=Math.abs(e.clientX-control.pointer.startX)<8&&Math.abs(e.clientY-control.pointer.startY)<8;
+  control.end(e.pointerId);
+  if(wasTap&&(mode==='ready'||mode==='over'))startAction();
+ });
+ renderer.domElement.addEventListener('pointercancel',e=>control.end(e.pointerId));
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
  function showError(e){mode='error';$('error').textContent=String(e.message||e);console.error(e)}
  syncCamera();await loadStage(1);
