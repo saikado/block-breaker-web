@@ -1,0 +1,798 @@
+{
+  "format_version": 1,
+  "stage_id": "stage04",
+  "stage_name": "Pinball Garden",
+  "grid_width": 8,
+  "grid_height": 8,
+  "background_color": "#08151a",
+  "buildings": [
+    {
+      "building_id": "B_001",
+      "address_x": 1,
+      "address_z": 0,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "ORB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_002",
+      "address_x": 3,
+      "address_z": 0,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_003",
+      "address_x": 5,
+      "address_z": 0,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "special",
+          "special_type": "ARROW"
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_004",
+      "address_x": 0,
+      "address_z": 1,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_005",
+      "address_x": 2,
+      "address_z": 1,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "BOMB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_006",
+      "address_x": 4,
+      "address_z": 1,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_007",
+      "address_x": 6,
+      "address_z": 1,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "ORB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_008",
+      "address_x": 1,
+      "address_z": 2,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_009",
+      "address_x": 3,
+      "address_z": 2,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "special",
+          "special_type": "ARROW"
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_010",
+      "address_x": 5,
+      "address_z": 2,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_011",
+      "address_x": 7,
+      "address_z": 2,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "BOMB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_012",
+      "address_x": 0,
+      "address_z": 3,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "special",
+          "special_type": "ORB"
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_013",
+      "address_x": 2,
+      "address_z": 3,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_014",
+      "address_x": 4,
+      "address_z": 3,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "ARROW"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_015",
+      "address_x": 6,
+      "address_z": 3,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_016",
+      "address_x": 1,
+      "address_z": 4,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "BOMB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_017",
+      "address_x": 3,
+      "address_z": 4,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_018",
+      "address_x": 5,
+      "address_z": 4,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "special",
+          "special_type": "ORB"
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_019",
+      "address_x": 7,
+      "address_z": 4,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_020",
+      "address_x": 0,
+      "address_z": 5,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_021",
+      "address_x": 2,
+      "address_z": 5,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "ARROW"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_022",
+      "address_x": 4,
+      "address_z": 5,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_023",
+      "address_x": 6,
+      "address_z": 5,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "BOMB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_024",
+      "address_x": 1,
+      "address_z": 6,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "ORB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_025",
+      "address_x": 3,
+      "address_z": 6,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_026",
+      "address_x": 5,
+      "address_z": 6,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "special",
+          "special_type": "ARROW"
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_027",
+      "address_x": 7,
+      "address_z": 6,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_028",
+      "address_x": 0,
+      "address_z": 7,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "BOMB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_029",
+      "address_x": 2,
+      "address_z": 7,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_030",
+      "address_x": 4,
+      "address_z": 7,
+      "max_hp": 2,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "special",
+          "special_type": "ORB"
+        },
+        {
+          "layer_index": 1,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 2,
+      "visual": {
+        "design_id": "B01",
+        "construction": "building"
+      }
+    },
+    {
+      "building_id": "B_031",
+      "address_x": 6,
+      "address_z": 7,
+      "max_hp": 3,
+      "layers": [
+        {
+          "layer_index": 0,
+          "block_type": "normal",
+          "special_type": null
+        },
+        {
+          "layer_index": 1,
+          "block_type": "special",
+          "special_type": "ARROW"
+        },
+        {
+          "layer_index": 2,
+          "block_type": "normal",
+          "special_type": null
+        }
+      ],
+      "current_hp": 3,
+      "visual": {
+        "design_id": "B03",
+        "construction": "building"
+      }
+    }
+  ]
+}
