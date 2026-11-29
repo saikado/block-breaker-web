@@ -7,9 +7,9 @@ export function createCityBuilders({b01,b03,b04,put,hex,state}){
    if(lit)put(kind,'warm',x,y,z-.022,ww*1.65,wh*1.6,1,0xffe3a0,ry);
   }
  }
- function buildB01(x,z,seed){
+ function buildB01(x,z,seed,options={}){
   const d=b01,g=d.geometry,f=d.facade,w=g.default_width,dep=g.default_depth,fh=g.floor_height;
-  const two=(seed%3===0),h=two?fh*2:g.default_height,front=z-dep/2,r=d.roof,e=d.entrance,win=d.windows;
+  const two=(options.floors!==undefined?options.floors>=2:seed%3===0),h=two?fh*2:g.default_height,front=z-dep/2,r=d.roof,e=d.entrance,win=d.windows;
   put('B01','shell',x,h/2,z,w,h,dep,hex(f.base_color));
   put('B01','trim',x,.035,front-.02,w,.07,.045,0x504431);
   put('B01','trim',x,h+r.thickness/2+r.slope/2,z,w+2*r.overhang,r.thickness,dep+2*r.overhang,0xdcb476);
@@ -30,13 +30,13 @@ export function createCityBuilders({b01,b03,b04,put,hex,state}){
    for(let i=1;i<ribs;i++)put('B01','line',x-w/2+w*i/ribs,h/2,front-.027,.012,h-.1,.016,0x8b6c46);
   }
  }
- function buildB03(x,z,seed){
-  const d=b03,g=d.geometry,f=d.facade,w=g.default_width,dep=g.default_depth,fh=g.floor_height,h=fh*g.floors,front=z-dep/2,win=d.windows,e=d.entrance,b=d.balcony;
+ function buildB03(x,z,seed,options={}){
+  const d=b03,g=d.geometry,f=d.facade,w=g.default_width,dep=g.default_depth,fh=g.floor_height,floors=options.floors??g.floors,h=fh*floors,front=z-dep/2,win=d.windows,e=d.entrance,b=d.balcony;
   put('B03','shell',x,h/2,z,w,h,dep,hex(f.base_color));
   put('B03','trim',x,.05,front-.018,w,.1,.05,hex(f.foundation_color));
   put('B03','trim',x,h+d.roof.thickness/2,z,w+2*d.roof.overhang,d.roof.thickness,dep+2*d.roof.overhang,hex(f.top_color));
   if(state.lod==='silhouette')return;
-  for(let floor=1;floor<g.floors;floor++){
+  for(let floor=1;floor<floors;floor++){
    const y=floor*fh,slabY=y-.045;
    put('B03','trim',x,y,front-.029,w+.02,b.floor_band_height,.055,hex(f.floor_band_color));
    put('B03','trim',x,slabY,front-b.depth,w,b.slab_height,b.depth*2,hex(f.balcony_color));
@@ -52,7 +52,7 @@ export function createCityBuilders({b01,b03,b04,put,hex,state}){
   put('B03','trim',x,.03+dh+.06,front-e.canopy_depth*.45,dw*1.24,e.canopy_height*.76,e.canopy_depth*.9,hex(e.canopy_color));
   for(let i=0;i<d.steps.count;i++)put('B03','trim',x,(i+.5)*d.steps.height,front-.11-i*d.steps.depth,dw*(1-i*.08),d.steps.height,d.steps.depth,hex(f.floor_band_color));
   const ww=w*win.width_ratio,wh=fh*win.height_ratio;
-  for(let floor=0;floor<g.floors;floor++){
+  for(let floor=0;floor<floors;floor++){
    if(state.lod==='light'&&floor===0)continue;
    for(let col=0;col<win.front_count;col++){
     if(floor===0&&col===Math.floor(win.front_count/2))continue;
@@ -60,8 +60,8 @@ export function createCityBuilders({b01,b03,b04,put,hex,state}){
    }
   }
  }
- function buildB04(x,z,seed){
-  const d=b04,g=d.geometry,w=g.default_width,dep=g.default_depth,fh=g.floor_height,floors=g.floors,h=fh*floors,front=z-dep/2,r=d.roof;
+ function buildB04(x,z,seed,options={}){
+  const d=b04,g=d.geometry,w=g.default_width,dep=g.default_depth,fh=g.floor_height,floors=options.floors??g.floors,h=fh*floors,front=z-dep/2,r=d.roof;
   put('B04','shell',x,h/2,z,w,h,dep,0x192e40);
   put('B04','trim',x,h+r.thickness/2,z,w+2*r.overhang,r.thickness,dep+2*r.overhang,0x405e72);
   put('B04','trim',x,h+r.thickness+r.parapet_height/2,front-r.overhang,w+2*r.overhang,r.parapet_height,.055,0x243d50);
