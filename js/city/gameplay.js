@@ -31,13 +31,31 @@ try{
  const builders=createCityBuilders({b01,b03,b04,put:batches.put,hex,state});
  const defs={B01:b01,B03:b03,B04:b04};
  let stageNumber=1,stage=null,mode='ready',cameraMode='classic',score=0,ballClock=0;
+ const menu=$('menu'),bar=$('bar');
+ menu.onclick=()=>{bar.hidden=!bar.hidden;menu.setAttribute('aria-expanded',String(!bar.hidden));menu.textContent=bar.hidden?'☰':'×'};
+ function updateHud(){
+  $('stageLabel').textContent='STAGE '+String(stageNumber).padStart(2,'0');
+  $('targets').textContent='TARGETS '+(stage?targetCount(stage):'--');
+  $('score').textContent='HITS '+score;
+  $('modeLabel').textContent=mode.toUpperCase();
+ }
  const paddle={x:0,z:1.10,width:4.2,height:.65,depth:.75};
  const ball={x:0,y:1.15,z:1.975,vx:1.15,vz:8,radius:.5};
  const paddleMesh=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x43b5df,emissive:0x155079,emissiveIntensity:.75,metalness:.28,roughness:.38}));
  paddleMesh.scale.set(paddle.width,paddle.height,paddle.depth);paddleMesh.position.set(0,paddle.height*.5,paddle.z);scene.add(paddleMesh);
  const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(ball.radius,18,12),new THREE.MeshBasicMaterial({color:0xc8f8ff}));
  scene.add(ballMesh);
- const ballHalo=new THREE.Sprite(new THREE.SpriteMaterial({color:0x69dbff,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending}));
+ // A real alpha-gradient sprite, not a translucent rectangular quad.
+ const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;
+ const glowContext=glowCanvas.getContext('2d');
+ const glow=glowContext.createRadialGradient(32,32,4,32,32,31);
+ glow.addColorStop(0,'rgba(160,238,255,.78)');
+ glow.addColorStop(.32,'rgba(75,201,255,.34)');
+ glow.addColorStop(1,'rgba(50,165,255,0)');
+ glowContext.fillStyle=glow;glowContext.fillRect(0,0,64,64);
+ const glowTexture=new THREE.CanvasTexture(glowCanvas);
+ glowTexture.colorSpace=THREE.SRGBColorSpace;
+ const ballHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:0x8feaff,transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));
  ballHalo.scale.set(1.6,1.6,1);scene.add(ballHalo);
  const cellHitboxes=[];
  function syncCamera(){
@@ -67,7 +85,7 @@ try{
   });
   batches.draw();
   const remaining=targetCount(stage);
-  $('info').textContent=stage.name+' / '+remaining+' targets / '+score+' hits / '+mode.toUpperCase();
+  $('info').textContent=stage.name+' / '+remaining+' buildings';updateHud();
  }
  async function loadStage(n){
   mode='loading';stageNumber=n;score=0;paddle.x=0;
@@ -78,7 +96,7 @@ try{
   if(!response.ok)throw Error('Stage JSON '+response.status);
   const raw=await response.json();stage=parseStage(raw);
   scene.background=new THREE.Color(stage.background_color);scene.fog.color.copy(scene.background);
-  mode='ready';renderStage();readyBall();
+  mode='ready';renderStage();readyBall();updateHud();
  }
  function hitCollision(){
   for(const box of cellHitboxes){
@@ -96,7 +114,7 @@ try{
     ball.z=box.z+dir*(box.halfD+ball.radius+.015);ball.vz=Math.abs(ball.vz)*dir;
    }
    const hit=hitBuilding(b,1);
-   if(hit){score++;renderStage();if(targetCount(stage)===0){mode='clear';$('start').textContent='NEXT';}}
+   if(hit){score++;renderStage();if(targetCount(stage)===0){mode='clear';$('start').textContent='NEXT';}updateHud();}
    break;
   }
  }
@@ -118,26 +136,28 @@ try{
     ball.vx=clamp(ball.vx*.55+(ball.x-paddle.x)*1.75,-5,5);
    }
   }
-  if(ball.z<0.35){mode='over';$('start').textContent='RETRY';}
+  if(ball.z<0.35){mode='over';$('start').textContent='RETRY';updateHud();}
   if(mode==='play')hitCollision();syncBall();
  }
- $('start').onclick=()=>{
+ function startAction(){
   if(mode==='ready'||mode==='pause'){mode='play';$('start').textContent='PAUSE'}
   else if(mode==='play'){mode='pause';$('start').textContent='RESUME'}
   else if(mode==='clear')loadStage(stageNumber===6?1:stageNumber+1).catch(showError);
   else if(mode==='over')loadStage(stageNumber).catch(showError);
- };
+  updateHud();
+ }
+ $('start').onclick=startAction;
  $('restart').onclick=()=>loadStage(stageNumber).catch(showError);
  $('stage').onclick=()=>loadStage(stageNumber===6?1:stageNumber+1).catch(showError);
  $('camera').onclick=()=>{cameraMode=cameraMode==='classic'?'low':'classic';syncCamera()};
  let touch=null;
- renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.setPointerCapture(e.pointerId);if(touch===null)touch={id:e.pointerId,x:e.clientX}});
+ renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.setPointerCapture(e.pointerId);if(touch===null)touch={id:e.pointerId,x:e.clientX,initialX:e.clientX}});
  renderer.domElement.addEventListener('pointermove',e=>{
   if(!touch||touch.id!==e.pointerId)return;
   // Pointer displacement in pixels -> displacement in world units, no tap dash.
   const dx=e.clientX-touch.x;touch.x=e.clientX;movePaddle(dx/renderer.domElement.clientWidth*20);
  });
- renderer.domElement.addEventListener('pointerup',e=>{if(touch?.id===e.pointerId)touch=null});
+ renderer.domElement.addEventListener('pointerup',e=>{if(touch?.id!==e.pointerId)return;const wasTap=Math.abs(e.clientX-touch.initialX)<8;touch=null;if(wasTap&&(mode==='ready'||mode==='over'))startAction()});
  renderer.domElement.addEventListener('pointercancel',e=>{if(touch?.id===e.pointerId)touch=null});
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
  function showError(e){mode='error';$('error').textContent=String(e.message||e);console.error(e)}
@@ -151,7 +171,7 @@ try{
   if(now-fpsTime>=850){
    $('perf').textContent=Math.round(frames*1000/(now-fpsTime))+' FPS / '+renderer.info.render.calls+' calls / '+renderer.info.memory.geometries+' geo / '+renderer.info.memory.textures+' tex';
    frames=0;fpsTime=now;
-   if(stage)$('info').textContent=stage.name+' / '+targetCount(stage)+' targets / '+score+' hits / '+mode.toUpperCase();
+   if(stage){$('info').textContent=stage.name;updateHud();}
   }
  }requestAnimationFrame(frame);
 }catch(error){$('error').textContent='起動エラー: '+error.message;console.error(error)}
