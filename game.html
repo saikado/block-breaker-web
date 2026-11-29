@@ -1,0 +1,20 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Block Breaker Web — Gameplay Prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111a;color:#eaf4ff;font:13px -apple-system,BlinkMacSystemFont,sans-serif;touch-action:none}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;padding:10px 12px;background:#091522ed;border:1px solid #56728d99;border-radius:12px;pointer-events:none;line-height:1.55}
+#hud strong{font-size:15px}
+#bar{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:7px;right:7px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+button,a{background:#183751;color:#edf8ff;border:1px solid #6a96b4;border-radius:11px;padding:11px 12px;font:600 13px -apple-system,sans-serif;text-decoration:none}
+#error{position:fixed;top:43%;left:12px;right:12px;text-align:center;white-space:pre-wrap;color:#ffd3d3;pointer-events:none}
+#tip{font-size:11px;color:#9eb6c9}
+</style></head><body>
+<div id="hud"><strong>BLOCK BREAKER WEB / GAME PROTOTYPE v1</strong>
+<div id="info">StageData v1 読み込み中...</div><div id="perf">FPS / draw calls</div>
+<div id="tip">指を横に動かす: MOVE（移動距離に追従）</div></div>
+<div id="error"></div>
+<div id="bar"><button id="stage">STAGE 01</button><button id="start">START</button><button id="restart">RESTART</button><button id="camera">CLASSIC</button><a href="./city-refactor.html">CITY</a></div>
+<script type="module" src="./js/city/gameplay.js"></script>
+</body></html>
