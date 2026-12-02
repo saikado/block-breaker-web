@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Block Breaker Web — Mixed City Viewer</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#101b2d;color:#eef5ff;font:13px -apple-system,BlinkMacSystemFont,sans-serif}canvas{display:block;touch-action:none}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;border:1px solid #637894a8;border-radius:12px;background:#091524e7;padding:9px 12px;line-height:1.5;pointer-events:none}#hud strong{font-size:15px}#status{font-size:12px}
+#controls{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+button,a{border:1px solid #8195b2;background:#173251;color:#f4f8ff;padding:10px 11px;border-radius:10px;font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;text-decoration:none}
+#error{position:fixed;top:44%;left:10px;right:10px;text-align:center;color:#ffd0d0;white-space:pre-wrap}
+</style></head><body>
+<div id="hud"><strong>BLOCK BREAKER / MIXED CITY v1</strong><div id="stats">建物JSON読み込み中...</div><div id="status">B01 + B03 + B04 / インスタンシング</div><div>1本指: 回転 / 2本指: ズーム</div></div>
+<div id="error"></div>
+<div id="controls"><button id="count">100棟</button><button id="detail">FULL</button><button id="lights">点灯</button><button id="reset">視点を戻す</button><a href="./b01.html">B01</a><a href="./b03.html">B03</a><a href="./b04.html">B04</a></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+try{
+ const urls=['./data/B01.json','./data/B03.json','./data/B04.json'];
+ const docs=await Promise.all(urls.map(async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(url+': HTTP '+r.status);return r.json()}));
+ const [b01,b03,b04]=docs;
+ docs.forEach((d,i)=>{if(d.format!=='block_breaker_building_design'||d.id!==['B01','B03','B04'][i])throw Error('建物JSONの形式不正: '+urls[i])});
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x112037);scene.fog=new THREE.FogExp2(0x112037,.010);
+ const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,550);
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ document.body.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xb7d7ff,0x192335,1.7));
+ const sun=new THREE.DirectionalLight(0xe2eaff,1.5);sun.position.set(-15,26,-16);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.MeshStandardMaterial({color:0x2b394d,roughness:1}));
+ ground.rotation.x=-Math.PI/2;ground.position.y=-.045;scene.add(ground);
+ const grid=new THREE.GridHelper(360,60,0x3c5876,0x34465b);grid.position.y=-.04;scene.add(grid);
+ const cube=new THREE.BoxGeometry(1,1,1),plane=new THREE.PlaneGeometry(1,1);
+ function chamferGeo(ratio){
+  const ch=Math.min(.16,Math.max(0,ratio)),shape=new THREE.Shape();
+  [[-.5+ch,-.5],[.5-ch,-.5],[.5,-.5+ch],[.5,.5-ch],[.5-ch,.5],[-.5+ch,.5],[-.5,.5-ch],[-.5,-.5+ch]].forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));
+  shape.closePath();const g=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,steps:1});g.translate(0,0,-.5);return g;
+ }
+ const bodies={B01:chamferGeo(b01.geometry.chamfer/b01.geometry.default_width),B03:chamferGeo(b03.geometry.chamfer/b03.geometry.default_width),B04:chamferGeo(b04.geometry.chamfer/b04.geometry.default_width)};
+ const hex=(v)=>new THREE.Color().setRGB(v[0],v[1],v[2],THREE.LinearSRGBColorSpace).getHex();
+ function map(paint,width=128,height=128){
+  const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d');paint(ctx,width,height);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+ }
+ const warmGlow=map((ctx,w,h)=>{
+  const g=ctx.createRadialGradient(w/2,h/2,3,w/2,h/2,w*.49);
+  g.addColorStop(0,'rgba(255,216,136,.4)');g.addColorStop(.45,'rgba(255,198,100,.18)');g.addColorStop(1,'rgba(255,155,70,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ });
+ const coolGlow=map((ctx,w,h)=>{
+  const g=ctx.createRadialGradient(w/2,h/2,3,w/2,h/2,w*.49);
+  g.addColorStop(0,'rgba(177,242,255,.38)');g.addColorStop(.45,'rgba(80,190,255,.18)');g.addColorStop(1,'rgba(40,135,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ });
+ const ribbon=map((ctx,w,h)=>{
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#d7ffff');g.addColorStop(.13,'#8deaff');g.addColorStop(.39,'#2b9fda');g.addColorStop(.72,'#12618e');g.addColorStop(1,'#092a48');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<7;i++){
+   const x=i*w/7;
+   ctx.fillStyle='rgba(7,31,54,.18)';ctx.fillRect(x+4,h*.3,w/7-8,h*.48);
+   ctx.fillStyle='rgba(218,253,255,.80)';ctx.fillRect(x+w/25,h*.08,w/11,h*.09);
+  }
+  ctx.fillStyle='rgba(5,25,48,.80)';for(let i=1;i<8;i++)ctx.fillRect(i*w/8-1.5,0,3,h);
+  ctx.fillRect(0,h*.69,w,3);
+ },512,128);
+ const warmLobby=map((ctx,w,h)=>{
+  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff5c4');g.addColorStop(.22,'#ffd489');g.addColorStop(.65,'#b17e43');g.addColorStop(1,'#49332a');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='rgba(30,35,36,.8)';for(let i=1;i<5;i++)ctx.fillRect(w*i/5-2,0,4,h);
+ },512,128);
+ const shade=map((ctx,w,h)=>{
+  const a=ctx.createLinearGradient(0,0,0,h);a.addColorStop(0,'rgba(40,45,51,.47)');a.addColorStop(.33,'rgba(50,55,59,0)');ctx.fillStyle=a;ctx.fillRect(0,0,w,h);
+  const b=ctx.createLinearGradient(0,0,w,0);b.addColorStop(.7,'rgba(30,45,55,0)');b.addColorStop(1,'rgba(30,45,55,.40)');ctx.fillStyle=b;ctx.fillRect(0,0,w,h);
+ });
+ const basic=(map=null)=>new THREE.MeshBasicMaterial({color:0xffffff,map,side:THREE.DoubleSide,transparent:!!map&&map!==ribbon&&map!==warmLobby,depthWrite:!map||map===ribbon||map===warmLobby});
+ const materials={
+  shell:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.83,metalness:.08}),
+  trim:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.80}),
+  line:new THREE.MeshBasicMaterial({color:0xffffff}),
+  pane:basic(),glass:basic(),ribbon:basic(ribbon),lobby:basic(warmLobby),
+  shade:new THREE.MeshBasicMaterial({map:shade,transparent:true,side:THREE.DoubleSide,depthWrite:false}),
+  warm:new THREE.MeshBasicMaterial({map:warmGlow,transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
+  cool:new THREE.MeshBasicMaterial({map:coolGlow,transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})
+ };
+ const specs={};
+ for(const kind of ['B01','B03','B04'])for(const role of Object.keys(materials)){
+  specs[kind+':'+role]={geo:role==='shell'?bodies[kind]:(['pane','glass','ribbon','lobby','shade','warm','cool'].includes(role)?plane:cube),mat:materials[role]};
+ }
+ const positions=new THREE.Object3D(),groups=new Map();let meshes=[],count=100,lod='full',lights=true;
+ function put(kind,role,x,y,z,sx,sy,sz,color=0xffffff,ry=0){
+  const key=kind+':'+role;if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push([x,y,z,sx,sy,sz,color,ry]);
+ }
+ function facadeWindow(kind,x,y,z,ww,wh,lit,side=false){
+  const ry=side?Math.PI/2:Math.PI;
+  put(kind,'glass',x,y,z,ww,wh,1,lit?0xf3db9c:0x243a4a,ry);
+  if(lod==='full'&&!side){
+   put(kind,'shade',x,y,z-.004,ww,wh,1,0xffffff,ry);
+   if(lit)put(kind,'warm',x,y,z-.022,ww*1.65,wh*1.6,1,0xffe3a0,ry);
+  }
+ }
+ function buildB01(x,z,seed){
+  const d=b01,g=d.geometry,f=d.facade,w=g.default_width,dep=g.default_depth,fh=g.floor_height;
+  const two=(seed%3===0),h=two?fh*2:g.default_height,front=z-dep/2,r=d.roof,e=d.entrance,win=d.windows;
+  put('B01','shell',x,h/2,z,w,h,dep,hex(f.base_color));
+  put('B01','trim',x,.035,front-.02,w,.07,.045,0x504431);
+  put('B01','trim',x,h+r.thickness/2+r.slope/2,z,w+2*r.overhang,r.thickness,dep+2*r.overhang,0xdcb476);
+  if(lod==='silhouette')return;
+  const dw=Math.max(e.min_width,Math.min(e.max_width,w*e.width_ratio)),dh=Math.max(e.min_height,Math.min(e.max_height,fh*e.height_ratio));
+  put('B01','pane',x,dh/2+.03,front-.041,dw,dh,1,0xbec1ab,Math.PI);
+  put('B01','trim',x,dh+.07,front-.085,dw*1.35,.08,.14,0x5e97ba);
+  put('B01','trim',x,.03,front-.13,dw*1.12,.06,.2,0x82857d);
+  const ww=w*win.width_ratio,wh=fh*win.height_ratio;
+  const n=two?3:2;
+  for(let j=0;j<n;j++){
+   const xx=x+(j-(n-1)/2)*w*.31,yy=two?fh+fh*win.y_ratio:g.default_height*win.y_ratio;
+   facadeWindow('B01',xx,yy,front-.055,ww,wh,lights&&((seed*17+j*13)%5!==0));
+  }
+  if(two)facadeWindow('B01',x+w*.25,fh*.54,front-.055,ww,wh,lights&&seed%4!==0);
+  if(lod==='full'){
+   const ribs=Math.max(6,Math.round(w/f.corrugation_spacing));
+   for(let i=1;i<ribs;i++)put('B01','line',x-w/2+w*i/ribs,h/2,front-.027,.012,h-.1,.016,0x8b6c46);
+  }
+ }
+ function buildB03(x,z,seed){
+  const d=b03,g=d.geometry,f=d.facade,w=g.default_width,dep=g.default_depth,fh=g.floor_height,h=fh*g.floors,front=z-dep/2,win=d.windows,e=d.entrance,b=d.balcony;
+  put('B03','shell',x,h/2,z,w,h,dep,hex(f.base_color));
+  put('B03','trim',x,.05,front-.018,w,.1,.05,hex(f.foundation_color));
+  put('B03','trim',x,h+d.roof.thickness/2,z,w+2*d.roof.overhang,d.roof.thickness,dep+2*d.roof.overhang,hex(f.top_color));
+  if(lod==='silhouette')return;
+  for(let floor=1;floor<g.floors;floor++){
+   const y=floor*fh,slabY=y-.045;
+   put('B03','trim',x,y,front-.029,w+.02,b.floor_band_height,.055,hex(f.floor_band_color));
+   put('B03','trim',x,slabY,front-b.depth,w,b.slab_height,b.depth*2,hex(f.balcony_color));
+   if(lod==='full'){
+    const railY=slabY+b.slab_height*.5+b.rail_height;
+    put('B03','line',x,railY,front-b.depth*2,w,.025,.025,hex(b.rail_color));
+    for(const offset of [-.46,.46])put('B03','line',x+w*offset,railY-b.rail_height/2,front-b.depth*2,.025,b.rail_height,.025,hex(b.rail_color));
+   }
+  }
+  const dw=w*e.width_ratio*.82,dh=fh*e.height_ratio*.88,cy=.03+dh/2;
+  put('B03','pane',x,cy,front-.063,dw+.16,dh+.09,1,0x171b20,Math.PI);
+  put('B03','pane',x,cy,front-.071,dw*.94,dh*.9,1,0x252b30,Math.PI);
+  put('B03','trim',x,.03+dh+.06,front-e.canopy_depth*.45,dw*1.24,e.canopy_height*.76,e.canopy_depth*.9,hex(e.canopy_color));
+  for(let i=0;i<d.steps.count;i++)put('B03','trim',x,(i+.5)*d.steps.height,front-.11-i*d.steps.depth,dw*(1-i*.08),d.steps.height,d.steps.depth,hex(f.floor_band_color));
+  const ww=w*win.width_ratio,wh=fh*win.height_ratio;
+  for(let floor=0;floor<g.floors;floor++){
+   if(lod==='light'&&floor===0)continue;
+   for(let col=0;col<win.front_count;col++){
+    if(floor===0&&col===Math.floor(win.front_count/2))continue;
+    facadeWindow('B03',x+(col-(win.front_count-1)/2)*w*.275,floor*fh+fh*win.y_ratio,front-.054,ww,wh,lights&&((seed*19+floor*11+col*7)%7!==0));
+   }
+  }
+ }
+ function buildB04(x,z,seed){
+  const d=b04,g=d.geometry,w=g.default_width,dep=g.default_depth,fh=g.floor_height,floors=g.floors,h=fh*floors,front=z-dep/2,r=d.roof;
+  put('B04','shell',x,h/2,z,w,h,dep,0x192e40);
+  put('B04','trim',x,h+r.thickness/2,z,w+2*r.overhang,r.thickness,dep+2*r.overhang,0x405e72);
+  put('B04','trim',x,h+r.thickness+r.parapet_height/2,front-r.overhang,w+2*r.overhang,r.parapet_height,.055,0x243d50);
+  if(lod==='silhouette')return;
+  const lw=w*.86,lh=fh*.72,ly=.065+lh/2;
+  put('B04','pane',x,fh*.48,front-.029,w,fh*.93,1,0x152738,Math.PI);
+  put('B04',lights?'lobby':'pane',x,ly,front-.064,lw,lh,1,lights?0xffffff:0x20384b,Math.PI);
+  if(lod==='full'&&lights)put('B04','warm',x,ly,front-.09,lw*1.1,lh*1.2,1,0xffbf70,Math.PI);
+  put('B04','trim',x,fh*.93,front-.20,w*.96,.075,.37,0x425a6e);
+  const bh=fh*Math.min(d.windows.band_height_ratio,.44),bw=w*.975;
+  for(let floor=1;floor<floors;floor++){
+   const y=floor*fh+fh*d.windows.band_y_ratio,lit=lights&&((seed*13+floor*11)%13!==0);
+   put('B04','pane',x,floor*fh,front-.032,bw,fh-bh+.014,1,0x192c3b,Math.PI);
+   put('B04',lit?'ribbon':'pane',x,y,front-.044,bw,bh,1,lit?0xffffff:0x21455d,Math.PI);
+   if(lod==='full'&&lit)put('B04','cool',x,y+bh*.3,front-.07,bw*1.04,bh*.46,1,0x5ac9ff,Math.PI);
+   for(const side of [-1,1]){
+    const sx=x+side*(w/2+.026);
+    put('B04','pane',sx,floor*fh,z,dep*.95,fh-bh+.01,1,0x142838,Math.PI/2);
+    put('B04',lit?'ribbon':'pane',sx,y,z,dep*.95,bh,1,lit?0xffffff:0x21455d,Math.PI/2);
+   }
+  }
+ }
+ function rebuild(){
+  for(const mesh of meshes){scene.remove(mesh);mesh.dispose()}meshes=[];
+  groups.clear();
+  const side=Math.ceil(Math.sqrt(count));const counts={B01:0,B03:0,B04:0};
+  for(let i=0;i<count;i++){
+   const row=Math.floor(i/side),column=i%side,x=(column-(side-1)/2)*4.45,z=(row-(side-1)/2)*4.45;
+   const kind=['B01','B03','B04'][(i*7+Math.floor(i/side)*5)%3];counts[kind]++;
+   if(kind==='B01')buildB01(x,z,i);
+   else if(kind==='B03')buildB03(x,z,i);
+   else buildB04(x,z,i);
+  }
+  for(const [key,instances] of groups){
+   if(!instances.length)continue;
+   const spec=specs[key],m=new THREE.InstancedMesh(spec.geo,spec.mat,instances.length);
+   m.frustumCulled=false;
+   const role=key.split(':')[1];
+   if(role==='shade')m.renderOrder=2;
+   if(role==='warm'||role==='cool')m.renderOrder=3;
+   instances.forEach(([x,y,z,sx,sy,sz,color,ry],i)=>{
+    positions.position.set(x,y,z);positions.rotation.set(0,ry,0);positions.scale.set(sx,sy,sz);positions.updateMatrix();
+    m.setMatrixAt(i,positions.matrix);m.setColorAt(i,new THREE.Color(color));
+   });
+   m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;scene.add(m);meshes.push(m);
+  }
+  $('count').textContent=count+'棟';$('detail').textContent=lod.toUpperCase();$('lights').textContent=lights?'点灯':'消灯';
+  $('status').textContent='B01 '+counts.B01+' / B03 '+counts.B03+' / B04 '+counts.B04+' | '+lod+' | GPU mesh '+meshes.length;
+ }
+ const target=new THREE.Vector3(0,3.4,0);let az=Math.PI+.55,polar=.94,radius=80;
+ function view(){camera.position.set(target.x+radius*Math.sin(polar)*Math.sin(az),target.y+radius*Math.cos(polar),target.z+radius*Math.sin(polar)*Math.cos(az));camera.lookAt(target)}
+ function reset(){az=Math.PI+.55;polar=.94;radius=count===30?52:count===100?80:140;view()}
+ $('count').onclick=()=>{count=count===30?100:count===100?300:30;rebuild();reset()};
+ $('detail').onclick=()=>{lod=lod==='full'?'light':lod==='light'?'silhouette':'full';rebuild()};
+ $('lights').onclick=()=>{lights=!lights;rebuild()};
+ $('reset').onclick=reset;
+ const pointers=new Map();let lastDist=0;
+ renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);lastDist=0});
+ renderer.domElement.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);
+  if(pointers.size===1){az-=(e.clientX-prev[0])*.008;polar=Math.max(.18,Math.min(1.48,polar+(e.clientY-prev[1])*.008))}
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size===2){const p=[...pointers.values()],dist=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(lastDist)radius=Math.max(15,Math.min(260,radius*lastDist/dist));lastDist=dist}view();
+ });
+ const end=e=>{pointers.delete(e.pointerId);lastDist=0};
+ renderer.domElement.addEventListener('pointerup',end);renderer.domElement.addEventListener('pointercancel',end);
+ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ rebuild();reset();let frames=0,last=performance.now();
+ function frame(t){requestAnimationFrame(frame);renderer.render(scene,camera);frames++;
+  if(t-last>750){$('stats').textContent=Math.round(frames*1000/(t-last))+' FPS / '+count+' buildings / '+renderer.info.render.calls+' calls / '+renderer.info.memory.geometries+' geo / '+renderer.info.memory.textures+' tex';frames=0;last=t}
+ }requestAnimationFrame(frame);
+}catch(e){$('error').textContent='実行エラー: '+e.message;console.error(e)}
+</script></body></html>
