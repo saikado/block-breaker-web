@@ -33,9 +33,16 @@ export function createPlayControl(THREE,camera,canvas,paddle,ball,presets){
   if(pointer.id!==null)return false;
   pointer.id=id;pointer.startX=pointer.lastX=x;pointer.startY=y;pointer.anchor=paddle.x;pointer.desired=paddle.x;pointer.gesture='undecided';
   // Freeze the mapping for a full finger drag, even if camera pans.
-  const left=worldAtScreen(0),right=worldAtScreen(canvas.clientWidth);
-  pointer.leftScale=Math.max(0,(pointer.anchor-left)/Math.max(x,1));
-  pointer.rightScale=Math.max(0,(right-pointer.anchor)/Math.max(canvas.clientWidth-x,1));
+  // The Web camera looks toward +Z, so screen-right may be world -X.
+  // Never clamp the signed projection scale to zero: that froze MOVE entirely.
+  const screenMinus=projectedX(-8.8,paddle.height*.5,paddle.z);
+  const screenPlus=projectedX(8.8,paddle.height*.5,paddle.z);
+  const span=screenPlus-screenMinus;
+  // Freeze one signed screen->world scale for the entire gesture.
+  // If projection fails, preserve the old prototype's world-per-pixel fallback.
+  const perPixel=Number.isFinite(span)&&Math.abs(span)>1?17.6/span:-20/Math.max(canvas.clientWidth,1);
+  pointer.leftScale=perPixel;
+  pointer.rightScale=perPixel;
   return true;
  }
  function move(id,x,y){
@@ -82,7 +89,7 @@ export function createPlayControl(THREE,camera,canvas,paddle,ball,presets){
    if(pose.direction!=='center'&&Number.isFinite(sx)){
     // Translation changes projected ball X by the opposite amount.
     const span=projectedX(1,ball.y,ball.z)-projectedX(0,ball.y,ball.z);
-    if(Math.abs(span)>1)pose.targetX=clamp(pose.x+(sx-center)/span,-4,4);
+    if(Math.abs(span)>1)pose.targetX=clamp(pose.x-(sx-center)/span,-4,4);
    }else pose.targetX=pose.x;
    pose.x=lerp(pose.x,pose.targetX,clamp(7.5*dt,0,1));
   }
