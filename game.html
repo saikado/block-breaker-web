@@ -3,7 +3,7 @@
 <title>Block Breaker Web — Gameplay Prototype</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111a;color:#eaf4ff;font:13px -apple-system,BlinkMacSystemFont,sans-serif;touch-action:none}
-canvas{display:block;touch-action:none}
+canvas{position:fixed;inset:0;z-index:0;display:block;touch-action:none} #hud,#tip,#error{z-index:2} #inputDebug{font:11px ui-monospace,monospace;color:#b7dcff;padding:2px 7px;pointer-events:none}
 #hud{position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;right:8px;pointer-events:none;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 4px #000b}
 #hudline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:#091523d8;border:1px solid #415d7299;font-size:12px;font-weight:700;white-space:nowrap}
 #hudline strong{font-size:12px;letter-spacing:.04em}#hudline span{font-variant-numeric:tabular-nums}
@@ -18,11 +18,11 @@ button,a{background:#183751;color:#edf8ff;border:1px solid #6a96b4;border-radius
 </style></head><body>
 <div id="hud">
  <div id="hudline"><strong id="stageLabel">STAGE 01</strong><span id="targets">TARGETS --</span><span id="score">HITS 0</span><span id="modeLabel">READY</span></div>
- <div id="subline"><span id="info">StageData v1 読み込み中...</span><span id="perf">FPS / draw calls</span></div>
+ <div id="subline"><span id="info">StageData v1 読み込み中...</span><span id="perf">FPS / draw calls</span></div><div id="inputDebug">R3 / -- 0/0/0 / X 0.00</div>
 </div>
 <div id="error"></div>
 <div id="tip">左右スワイプでMOVE · 画面タップで開始</div>
 <button id="menu" aria-label="メニューを開く" aria-expanded="false">☰</button>
-<div id="bar" hidden><button id="stage">STAGE 01</button><button id="start">START</button><button id="restart">RESTART</button><button id="camera">CLASSIC</button><a href="./city-refactor.html">CITY</a></div>
-<script type="module" src="./js/city/gameplay.js"></script>
+<div id="bar" hidden><button id="stage">STAGE 01</button><button id="start">START</button><button id="restart">RESTART</button><button id="camera">CLASSIC</button><button id="moveLeft">← MOVE</button><button id="moveRight">MOVE →</button><a href="./city-refactor.html">CITY</a></div>
+<script type="module" src="./js/city/gameplay-move-r3.js"></script>
 </body></html>
